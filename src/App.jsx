@@ -1,27 +1,40 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, NavLink, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { workerService } from './services/issueService';
 import LoginPage from './pages/LoginPage';
 import DashboardHome from './pages/DashboardHome';
 import IssuesPage from './pages/IssuesPage';
 import WorkersPage from './pages/WorkersPage';
 import AnalyticsPage from './pages/AnalyticsPage';
+import ThirdPartyPage from './pages/ThirdPartyPage';
+import LandingPage from './pages/LandingPage';
+import PublicReportPage from './pages/PublicReportPage';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: '🏠 Overview', end: true },
   { to: '/dashboard/issues', label: '📋 Issues' },
   { to: '/dashboard/workers', label: '👷 Workers' },
   { to: '/dashboard/analytics', label: '📊 Analytics' },
+  { to: '/dashboard/thirdparty', label: '🏢 Contractors' },
 ];
 
 function Sidebar() {
   const { department, logout } = useAuth();
+
+  useEffect(() => {
+    const check = async () => {
+      try { await workerService.triggerReassignment(); } catch {}
+    };
+    const id = setInterval(check, 5 * 60 * 1000);
+    return () => clearInterval(id);
+  }, []);
+
   return (
     <div style={{
       width: 240, minWidth: 240, background: '#0F172A', borderRight: '1px solid #1E293B',
       display: 'flex', flexDirection: 'column', height: '100vh', position: 'sticky', top: 0
     }}>
-      {/* Logo */}
       <div style={{ padding: '24px 20px', borderBottom: '1px solid #1E293B' }}>
         <div style={{ fontSize: 28, marginBottom: 6 }}>🏛️</div>
         <div style={{ color: '#F1F5F9', fontWeight: 800, fontSize: 18 }}>SewaMitr</div>
@@ -32,7 +45,6 @@ function Sidebar() {
         </div>
       </div>
 
-      {/* Nav */}
       <nav style={{ flex: 1, padding: '16px 12px', display: 'flex', flexDirection: 'column', gap: 4 }}>
         {NAV_ITEMS.map(item => (
           <NavLink key={item.to} to={item.to} end={item.end}
@@ -48,7 +60,6 @@ function Sidebar() {
         ))}
       </nav>
 
-      {/* Live indicator + logout */}
       <div style={{ padding: '16px 20px', borderTop: '1px solid #1E293B' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
           <div style={{ width: 8, height: 8, background: '#22C55E', borderRadius: '50%', animation: 'pulse 2s infinite' }} />
@@ -74,6 +85,7 @@ function Layout() {
           <Route path="/issues" element={<IssuesPage />} />
           <Route path="/workers" element={<WorkersPage />} />
           <Route path="/analytics" element={<AnalyticsPage />} />
+          <Route path="/thirdparty" element={<ThirdPartyPage />} />
         </Routes>
       </div>
     </div>
@@ -89,14 +101,17 @@ export default function App() {
           body { background: #0F172A; }
           @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
           @keyframes glow { 0%, 100% { box-shadow: 0 0 8px rgba(239,68,68,0.3); } 50% { box-shadow: 0 0 20px rgba(239,68,68,0.6); } }
+          @keyframes ping { 0% { transform: scale(1); opacity: 1; } 75%, 100% { transform: scale(2); opacity: 0; } }
           select { cursor: pointer; }
           ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: #0F172A; } ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
           a:hover { opacity: 0.85; }
         `}</style>
         <Routes>
+          <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/report" element={<PublicReportPage />} />
           <Route path="/dashboard/*" element={<Layout />} />
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

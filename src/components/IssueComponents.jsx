@@ -53,6 +53,24 @@ export function ReportCountBadge({ count }) {
   );
 }
 
+export function AssignmentBadge({ assignments }) {
+  if (!assignments || assignments.length === 0) return null;
+  const lastAssignment = assignments[assignments.length - 1];
+  const isAuto = lastAssignment.assigned_by === 'auto';
+  const color = isAuto ? '#8B5CF6' : '#3B82F6';
+  const label = isAuto ? '🤖 AI Assigned' : '👤 Manual Override';
+  
+  return (
+    <span style={{ 
+      background: color + '22', color, border: `1px solid ${color}55`, 
+      borderRadius: 20, padding: '2px 10px', fontSize: 11, fontWeight: 700,
+      display: 'inline-flex', alignItems: 'center', gap: 4 
+    }}>
+      {label}
+    </span>
+  );
+}
+
 export function AIInsightsPanel({ issue }) {
   const [open, setOpen] = useState(false);
   if (!issue.ai_reason && !issue.recommended_action && !issue.cleaned_description) return null;

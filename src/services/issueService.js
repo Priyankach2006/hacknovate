@@ -36,6 +36,31 @@ export const issueService = {
     return data;
   },
 
+  async createIssue(issueData) {
+    const { data, error } = await supabase.rpc('find_or_create_issue', {
+      p_user_id: issueData.user_id,
+      p_category: issueData.category,
+      p_description: issueData.description,
+      p_latitude: issueData.latitude,
+      p_longitude: issueData.longitude,
+      p_address: issueData.address,
+      p_priority: issueData.priority || 'medium',
+      p_urgency: issueData.urgency || 'medium'
+    });
+    if (error) throw error;
+    
+    // Update AI flags if provided
+    if (issueData.ai) {
+      await supabase.from('issues').update({
+        is_ai_verified: issueData.ai.is_verified,
+        ai_confidence_score: issueData.ai.confidence,
+        predicted_category: issueData.ai.predicted
+      }).eq('id', data.issue_id);
+    }
+    
+    return data;
+  },
+
   subscribeToIssues(category, callback) {
     return supabase
       .channel('issues-realtime')

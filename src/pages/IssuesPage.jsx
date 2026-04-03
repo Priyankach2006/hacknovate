@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { issueService, workerService } from '../services/issueService';
-import { SLACountdown, PriorityBadge, ReportCountBadge, AIInsightsPanel } from '../components/IssueComponents';
+import { SLACountdown, PriorityBadge, ReportCountBadge, AIInsightsPanel, AssignmentBadge } from '../components/IssueComponents';
 
 const STATUS_COLORS = { submitted: '#3B82F6', assigned: '#8B5CF6', in_progress: '#F97316', completed: '#22C55E', overdue: '#EF4444', pending: '#64748B' };
 const CATEGORIES = ['all', 'road', 'water', 'electricity', 'garbage', 'others'];
@@ -166,6 +166,7 @@ export default function IssuesPage() {
                     <PriorityBadge priority={issue.priority} />
                     <ReportCountBadge count={issue.report_count} />
                     <span style={{ background: STATUS_COLORS[issue.status] + '22', color: STATUS_COLORS[issue.status], borderRadius: 20, padding: '2px 10px', fontSize: 11, fontWeight: 700 }}>{issue.status}</span>
+                    <AssignmentBadge assignments={issue.assignments} />
                     <span style={{ color: '#64748B', fontSize: 12 }}>{issue.category}</span>
                   </div>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
